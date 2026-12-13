@@ -1,0 +1,341 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALEXA AI STUDIO</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:#070b18;
+  color:white;
+  font-family:Arial,sans-serif;
+  padding:18px;
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:25px;
+}
+
+.logo{
+  font-size:23px;
+  font-weight:bold;
+  color:#00e5ff;
+}
+
+.status{
+  color:#00ff9d;
+  font-size:12px;
+}
+
+.hero{
+  background:linear-gradient(135deg,#111c3c,#152b55);
+  border:1px solid #284c83;
+  border-radius:25px;
+  padding:25px 15px;
+  text-align:center;
+  margin-bottom:22px;
+}
+
+.hero h2{
+  color:#00e5ff;
+  margin-bottom:10px;
+}
+
+.hero p{
+  color:#b8c9e9;
+  font-size:13px;
+}
+
+.mic{
+  width:100px;
+  height:100px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#00e5ff,#615bff);
+  border:none;
+  font-size:38px;
+  margin:25px auto;
+  display:block;
+  box-shadow:0 0 35px #00bfff66;
+}
+
+.mic:active{transform:scale(.95)}
+
+#response{
+  background:#080f24;
+  border-radius:12px;
+  padding:15px;
+  color:#00e5ff;
+  font-size:14px;
+  min-height:45px;
+}
+
+h3{
+  margin:20px 0 15px;
+  color:#dbe8ff;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:13px;
+}
+
+.card{
+  background:#11182b;
+  border:1px solid #263553;
+  border-radius:18px;
+  padding:20px 12px;
+  text-align:center;
+  cursor:pointer;
+}
+
+.card:active{
+  background:#1c2e50;
+}
+
+.card .emoji{
+  font-size:32px;
+  margin-bottom:12px;
+}
+
+.card h4{
+  font-size:14px;
+  margin-bottom:7px;
+}
+
+.card p{
+  color:#91a4c8;
+  font-size:11px;
+}
+
+.chat{
+  margin-top:25px;
+  background:#11182b;
+  border:1px solid #263553;
+  border-radius:18px;
+  padding:16px;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  background:#070b18;
+  border:1px solid #34466b;
+  color:white;
+  margin:12px 0;
+}
+
+button.send{
+  width:100%;
+  background:#00bfff;
+  border:none;
+  border-radius:12px;
+  padding:13px;
+  color:#00101d;
+  font-weight:bold;
+}
+
+footer{
+  text-align:center;
+  color:#687a9c;
+  font-size:11px;
+  margin:25px 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">✦ ALEXA AI STUDIO</div>
+  <div class="status">● ONLINE</div>
+</header>
+
+<section class="hero">
+  <h2>YOUR PERSONAL AI TEAM</h2>
+  <p>তোমার AI Assistant-কে নির্দেশ দাও</p>
+
+  <button class="mic" onclick="startVoice()">🎤</button>
+
+  <div id="response">
+    হ্যালো! আমি Alexa। কী করতে পারি?
+  </div>
+</section>
+
+<h3>⚡ AI CONTROL CENTER</h3>
+
+<div class="grid">
+
+  <div class="card" onclick="chatMode()">
+    <div class="emoji">🤖</div>
+    <h4>AI Chat</h4>
+    <p>AI Assistant</p>
+  </div>
+
+  <div class="card" onclick="openApp('music')">
+    <div class="emoji">🎵</div>
+    <h4>Open Music</h4>
+    <p>Music Player</p>
+  </div>
+
+  <div class="card" onclick="openApp('youtube')">
+    <div class="emoji">▶️</div>
+    <h4>YouTube Manager</h4>
+    <p>Channel Control</p>
+  </div>
+
+  <div class="card" onclick="openApp('camera')">
+    <div class="emoji">📷</div>
+    <h4>Open Camera</h4>
+    <p>Camera Access</p>
+  </div>
+
+  <div class="card" onclick="videoEditor()">
+    <div class="emoji">🎬</div>
+    <h4>AI Video Editor</h4>
+    <p>Smart Editing</p>
+  </div>
+
+  <div class="card" onclick="thumbnail()">
+    <div class="emoji">🖼️</div>
+    <h4>AI Thumbnail</h4>
+    <p>Thumbnail Maker</p>
+  </div>
+
+</div>
+
+<div class="chat">
+  <h3>💬 TALK TO ALEXA</h3>
+
+  <input id="message"
+         placeholder="এখানে তোমার কথা লিখো...">
+
+  <button class="send" onclick="chatMode()">
+    SEND MESSAGE ➤
+  </button>
+</div>
+
+<footer>
+  ALEXA AI STUDIO • YOUR PERSONAL AI TEAM
+</footer>
+
+<script>
+
+function show(text){
+  document.getElementById("response").innerText=text;
+}
+
+function speak(text){
+  if("speechSynthesis" in window){
+    speechSynthesis.cancel();
+    let msg=new SpeechSynthesisUtterance(text);
+    msg.lang="bn-BD";
+    msg.rate=0.9;
+    speechSynthesis.speak(msg);
+  }
+}
+
+function startVoice(){
+  const Recognition=
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if(!Recognition){
+    show("Voice Recognition এই Browser-এ সমর্থিত নয়।");
+    return;
+  }
+
+  let rec=new Recognition();
+  rec.lang="bn-BD";
+  rec.onresult=function(e){
+    let text=e.results[0][0].transcript;
+    document.getElementById("message").value=text;
+    command(text);
+  };
+
+  rec.onerror=function(){
+    show("মাইক্রোফোন অনুমতি পরীক্ষা করো।");
+  };
+
+  rec.start();
+  show("Alexa শুনছে... 🎤");
+}
+
+function command(text){
+  let msg=text.toLowerCase();
+
+  if(msg.includes("music")){
+    openApp("music");
+  }
+  else if(msg.includes("youtube")){
+    openApp("youtube");
+  }
+  else if(msg.includes("camera")){
+    openApp("camera");
+  }
+  else if(msg.includes("video")){
+    videoEditor();
+  }
+  else if(msg.includes("thumbnail")){
+    thumbnail();
+  }
+  else{
+    chatMode();
+  }
+}
+
+function openApp(app){
+  if(app==="music"){
+    show("Music Player খোলা হচ্ছে...");
+    window.location.href=
+      "https://music.youtube.com";
+  }
+  else if(app==="youtube"){
+    show("YouTube খোলা হচ্ছে...");
+    window.location.href=
+      "https://www.youtube.com";
+  }
+  else if(app==="camera"){
+    show("Camera চালু করতে Android App প্রয়োজন।");
+  }
+}
+
+function chatMode(){
+  let text=document.getElementById("message").value.trim();
+
+  if(!text){
+    show("আগে কিছু লিখে পাঠাও।");
+    return;
+  }
+
+  if(text.includes("হ্যালো")){
+    show("হ্যালো! আমি Alexa AI Studio। ❤️");
+  }
+  else if(text.includes("নাম")){
+    show("আমার নাম ALEXA AI STUDIO।");
+  }
+  else{
+    show("আমি Alexa Demo। আসল AI Brain এখনো সংযুক্ত করা হয়নি।");
+  }
+}
+
+function videoEditor(){
+  show("AI Video Editor পরবর্তী ধাপে তৈরি হবে।");
+}
+
+function thumbnail(){
+  show("AI Thumbnail Maker পরবর্তী ধাপে তৈরি হবে।");
+}
+
+</script>
+
+</body>
+</html>
